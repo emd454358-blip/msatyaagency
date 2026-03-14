@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSatyaAgency — Design That Speaks</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:    #0C0C0E;
+  --paper:  #F5F2EC;
+  --cream:  #EDE9E0;
+  --ember:  #C8410A;
+  --gold:   #D4A017;
+  --steel:  #2B2D42;
+  --smoke:  #8D8FA3;
+  --white:  #FEFEFE;
+  --line:   rgba(0,0,0,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+/* ─── TOPBAR ─── */
+.topbar {
+  background: var(--ink);
+  padding: 8px 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.topbar-left {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.topbar-left a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.topbar-left a:hover { color: var(--gold); }
+.topbar-left a svg { flex-shrink: 0; }
+.topbar-right {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.topbar-right a {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  text-decoration: none;
+  transition: transform 0.2s, opacity 0.2s;
+}
+.topbar-right a:hover { transform: translateY(-2px) scale(1.1); }
+
+/* ─── CURSOR ─── */
+.cursor-dot, .cursor-circle {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999; border-radius: 50%;
+}
+.cursor-dot { width: 8px; height: 8px; background: var(--ember); transform: translate(-50%,-50%); transition: transform 0.05s; }
+.cursor-circle { width: 40px; height: 40px; border: 1.5px solid var(--ember); transform: translate(-50%,-50%); opacity: 0.5; transition: all 0.12s ease; }
+
+/* ─── NAV ─── */
+nav {
+  position: sticky;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 3rem;
+  background: rgba(245,242,236,0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  gap: 1rem;
+}
+.nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; color: var(--ink); flex-shrink: 0; }
+.nav-logo span { color: var(--ember); }
+.nav-links { display: flex; gap: 1.6rem; list-style: none; align-items: center; }
+.nav-links a { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--smoke); text-decoration: none; transition: color 0.2s; white-space: nowrap; }
+.nav-links a:hover { color: var(--ember); }
+.nav-cta { padding: 9px 20px; background: var(--ink); color: var(--paper) !important; font-family: 'Syne', sans-serif; font-size: 0.76rem !important; font-weight: 700 !important; letter-spacing: 1.5px !important; text-transform: uppercase; text-decoration: none; transition: background 0.2s !important; }
+.nav-cta:hover { background: var(--ember) !important; color: white !important; }
+
+/* hamburger */
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--ink); transition: all 0.3s; border-radius: 2px; }
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+/* mobile menu */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--ink);
+  z-index: 200;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.mobile-menu.open { display: flex; opacity: 1; pointer-events: all; }
+.mobile-menu a { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; color: var(--white); text-decoration: none; transition: color 0.2s; }
+.mobile-menu a:hover { color: var(--ember); }
+.mobile-close { position: absolute; top: 1.5rem; right: 2rem; background: none; border: none; color: white; font-size: 2rem; cursor: pointer; }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 8rem 3rem 5rem;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -20%; right: -10%;
+  width: 60vw; height: 60vw; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.04);
+  animation: spin 40s linear infinite;
+}
+.hero::after {
+  content: '';
+  position: absolute; top: -10%; right: -5%;
+  width: 40vw; height: 40vw; border-radius: 50%;
+  border: 1px solid rgba(200,65,10,0.12);
+  animation: spin 25s linear infinite reverse;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px; opacity: 0.4; pointer-events: none;
+}
+.hero-accent {
+  position: absolute; top: 0; right: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(135deg, rgba(200,65,10,0.15) 0%, rgba(212,160,23,0.08) 60%, transparent 100%);
+  clip-path: polygon(15% 0, 100% 0, 100% 100%, 0% 100%);
+}
+.hero-inner { position: relative; z-index: 2; max-width: 1200px; width: 100%; }
+.hero-eyebrow { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; animation: fadeUp 1s ease both; }
+.hero-eyebrow-line { width: 50px; height: 1px; background: var(--ember); }
+.hero-eyebrow span { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--ember); }
+
+/* TYPEWRITER TITLE */
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 900;
+  line-height: 0.95;
+  color: var(--white);
+  margin-bottom: 2rem;
+  animation: fadeUp 1s ease 0.15s both;
+}
+.hero-title .italic { font-style: italic; color: var(--gold); }
+.hero-title .outline { -webkit-text-stroke: 1px rgba(255,255,255,0.3); color: transparent; }
+
+/* Typewriter for "Branding that Stands Out" */
+.typewriter-line { display: block; overflow: hidden; }
+.typewriter-text {
+  display: inline-block;
+  font-style: italic;
+  color: var(--gold);
+  font-size: clamp(1.8rem, 4.5vw, 4.5rem);
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  border-right: 3px solid var(--ember);
+  animation: typing 2.8s steps(30, end) 1.4s forwards, blink 0.75s step-end infinite;
+}
+@keyframes typing { from { width: 0; } to { width: 100%; } }
+@keyframes blink { 50% { border-color: transparent; } }
+
+.hero-bottom {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 2rem; flex-wrap: wrap;
+  animation: fadeUp 1s ease 0.3s both;
+}
+.hero-desc { max-width: 420px; font-size: 1rem; color: rgba(255,255,255,0.5); line-height: 1.85; }
+.hero-desc strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.btn-primary {
+  padding: 16px 40px; background: var(--ember); color: white;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+  display: inline-block; position: relative; overflow: hidden; transition: transform 0.2s;
+}
+.btn-primary::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.1); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+.btn-primary:hover::after { transform: scaleX(1); }
+.btn-primary:hover { transform: translateY(-2px); }
+.btn-ghost {
+  padding: 15px 40px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);
+  font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem;
+  letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+  display: inline-block; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ─── STATS STRIP ─── */
+.stats-strip {
+  background: var(--ember);
+  padding: 2.5rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.stats-strip::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, transparent 60%);
+}
+.stats-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem;
+  position: relative; z-index: 1;
+}
+.stat-item { text-align: center; padding: 1rem; }
+.stat-number {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+  display: block;
+}
+.stat-plus { color: var(--gold); }
+.stat-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+  margin-top: 0.4rem; display: block;
+}
+@media(max-width:600px) { .stats-inner { grid-template-columns: repeat(2,1fr); } }
+
+/* ─── TICKER ─── */
+.ticker { background: var(--ink); overflow: hidden; padding: 13px 0; }
+.ticker-track { display: inline-flex; animation: ticker 22s linear infinite; white-space: nowrap; }
+.ticker-track span { font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: white; padding: 0 2.5rem; }
+.ticker-track span::before { content: '◆'; margin-right: 2.5rem; opacity: 0.4; color: var(--ember); }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ─── SECTIONS ─── */
+.section { padding: 7rem 3rem; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.label-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+.label-line { width: 30px; height: 2px; background: var(--ember); }
+.label-text { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--ember); }
+.big-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.05; color: var(--ink); }
+.big-title em { font-style: italic; color: var(--ember); }
+
+/* ─── PITCH ─── */
+.pitch-section { background: var(--cream); }
+.pitch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-top: 3.5rem; }
+@media(max-width:768px) { .pitch-grid { grid-template-columns: 1fr; gap: 2rem; } }
+.pitch-points { display: flex; flex-direction: column; gap: 1.6rem; }
+.pitch-point { display: flex; gap: 1.2rem; align-items: flex-start; padding: 1.5rem; background: var(--white); border-left: 3px solid transparent; transition: border-color 0.3s, transform 0.2s; }
+.pitch-point:hover { border-color: var(--ember); transform: translateX(4px); }
+.pitch-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+.pitch-content h4 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+.pitch-content p { font-size: 0.85rem; color: var(--smoke); line-height: 1.7; }
+.pitch-visual { position: relative; height: 500px; }
+.pv-main { position: absolute; inset: 0; background: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem; }
+.pv-ring { width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; margin-bottom: 2rem; position: relative; animation: rotateSlow 12s linear infinite; }
+.pv-ring::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(200,65,10,0.4); }
+.pv-ring-text { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900; color: var(--ember); animation: rotateSlow 12s linear infinite reverse; }
+@keyframes rotateSlow { to { transform: rotate(360deg); } }
+.pv-tagline { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-style: italic; color: var(--white); margin-bottom: 0.8rem; }
+.pv-sub { font-size: 0.82rem; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+.pv-corner { position: absolute; bottom: -1rem; right: -1rem; width: 120px; height: 120px; background: var(--ember); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: white; text-align: center; line-height: 1.5; z-index: 2; }
+
+/* ─── SERVICES ─── */
+.services-section { background: var(--white); }
+.services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; }
+.services-intro { max-width: 380px; font-size: 0.9rem; color: var(--smoke); line-height: 1.8; margin-top: 1rem; }
+.services-list { display: flex; flex-direction: column; }
+.service-row { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 2rem; padding: 2rem 0; border-bottom: 1px solid var(--line); transition: all 0.3s; cursor: default; position: relative; overflow: hidden; }
+.service-row::before { content: ''; position: absolute; inset: 0; background: var(--cream); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; z-index: 0; }
+.service-row:hover::before { transform: scaleX(1); }
+.service-row > * { position: relative; z-index: 1; }
+.sr-num { font-family: 'Playfair Display', serif; font-size: 0.85rem; font-weight: 700; color: var(--ember); opacity: 0.6; }
+.sr-name { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; transition: color 0.3s; }
+.service-row:hover .sr-name { color: var(--ember); }
+.sr-desc { font-size: 0.82rem; color: var(--smoke); line-height: 1.6; }
+.sr-icon { font-size: 2rem; opacity: 0.7; transition: opacity 0.3s, transform 0.3s; }
+.service-row:hover .sr-icon { opacity: 1; transform: scale(1.15); }
+
+/* ─── DIGITAL ─── */
+.digital-section { background: var(--ink); }
+.digital-section .big-title { color: var(--white); }
+.digital-section .big-title em { color: var(--gold); }
+.digital-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5px; background: rgba(255,255,255,0.05); margin-top: 4rem; }
+@media(max-width:900px) { .digital-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:500px) { .digital-grid { grid-template-columns: 1fr; } }
+.dg-card { background: #13131A; padding: 2.5rem 2rem; transition: background 0.3s; position: relative; overflow: hidden; }
+.dg-card:hover { background: #1C1C26; }
+.dg-card::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--ember), var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+.dg-card:hover::after { transform: scaleX(1); }
+.dg-emoji { font-size: 2rem; margin-bottom: 1.2rem; }
+.dg-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+.dg-desc { font-size: 0.8rem; color: rgba(255,255,255,0.35); line-height: 1.7; }
+.dg-num { position: absolute; top: 1rem; right: 1.5rem; font-family: 'Playfair Display', serif; font-size: 4rem; color: rgba(255,255,255,0.03); font-weight: 900; line-height: 1; }
+
+/* ─── TAGLINE STRIP ─── */
+.tagline-strip { background: var(--cream); padding: 5rem 3rem; text-align: center; position: relative; overflow: hidden; }
+.tagline-strip::before { content: 'CREATIVE'; position: absolute; font-family: 'Playfair Display', serif; font-size: 18vw; font-weight: 900; color: rgba(0,0,0,0.03); top: 50%; left: 50%; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; }
+.tagline-strip-inner { position: relative; z-index: 1; }
+.tagline-strip h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; color: var(--ink); line-height: 1.2; max-width: 800px; margin: 0 auto 2rem; }
+.tagline-strip h2 em { font-style: italic; color: var(--ember); }
+.dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
+.dots span:nth-child(2) { background: var(--gold); }
+.dots span:nth-child(3) { background: var(--smoke); opacity: 0.4; }
+
+/* ─── CONTACT ─── */
+.contact-section { background: var(--paper); }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-top: 3.5rem; }
+@media(max-width:768px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-left p { font-size: 0.9rem; color: var(--smoke); line-height: 1.9; margin-top: 1rem; max-width: 380px; }
+.contact-box { background: var(--ink); padding: 3rem; position: relative; }
+.contact-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--ember), var(--gold)); }
+.contact-box-label { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--ember); margin-bottom: 1.5rem; }
+.email-display { font-family: 'Syne', sans-serif; font-size: clamp(1rem, 2.5vw, 1.4rem); font-weight: 700; color: var(--white); text-decoration: none; display: block; margin-bottom: 2rem; transition: color 0.2s; }
+.email-display:hover { color: var(--gold); }
+.contact-note { font-size: 0.82rem; color: rgba(255,255,255,0.3); line-height: 1.8; margin-bottom: 2rem; }
+
+/* ─── HASHTAGS ─── */
+.tags-section { background: var(--cream); padding: 3.5rem 3rem; }
+.tags-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; max-width: 1200px; margin-left: auto; margin-right: auto; }
+.htag { padding: 7px 16px; border: 1px solid rgba(0,0,0,0.1); font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 1px; color: var(--steel); transition: all 0.2s; cursor: default; }
+.htag:hover { background: var(--ember); border-color: var(--ember); color: white; transform: translateY(-2px); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--ink);
+  padding: 2rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--white); }
+.footer-logo span { color: var(--ember); }
+.footer-socials { display: flex; gap: 8px; align-items: center; }
+.footer-socials a { display: flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 50%; transition: transform 0.2s, opacity 0.2s; }
+.footer-socials a:hover { transform: translateY(-3px) scale(1.1); opacity: 0.85; }
+footer p { font-size: 0.78rem; color: rgba(255,255,255,0.3); letter-spacing: 1px; }
+footer a { color: var(--ember); text-decoration: none; }
+footer a:hover { color: var(--gold); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(35px); } to { opacity: 1; transform: translateY(0); } }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.on { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ─── REQUEST CALLBACK ─── */
+.callback-btn {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 6rem;
+  z-index: 500;
+  background: var(--ember);
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(200,65,10,0.4);
+  transition: background 0.2s, transform 0.2s;
+  writing-mode: horizontal-tb;
+}
+.callback-btn:hover { background: #a83208; transform: translateY(-2px); }
+
+/* Callback modal */
+.callback-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+}
+.callback-modal.open { display: flex; }
+.callback-box {
+  background: var(--white);
+  padding: 3rem;
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  animation: fadeUp 0.3s ease both;
+}
+.callback-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--ember), var(--gold)); }
+.callback-box h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--ink); margin-bottom: 0.4rem; }
+.callback-box p { font-size: 0.85rem; color: var(--smoke); margin-bottom: 1.8rem; line-height: 1.7; }
+.cb-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(0,0,0,0.12);
+  background: var(--paper);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.cb-input:focus { border-color: var(--ember); }
+.cb-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238D8FA3' fill='none' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.cb-submit { width: 100%; padding: 14px; background: var(--ember); color: white; border: none; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+.cb-submit:hover { background: #a83208; }
+.cb-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--smoke); transition: color 0.2s; }
+.cb-close:hover { color: var(--ember); }
+
+/* ─── AI CHAT WIDGET ─── */
+.ai-chat-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 500;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ember), #e85d20);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 24px rgba(200,65,10,0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.ai-chat-fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(200,65,10,0.55); }
+.ai-chat-fab svg { width: 26px; height: 26px; }
+.ai-chat-window {
+  display: none;
+  position: fixed;
+  right: 1.5rem; bottom: 5.5rem;
+  width: 360px;
+  max-height: 520px;
+  background: var(--white);
+  border-radius: 0;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  z-index: 500;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeUp 0.3s ease both;
+}
+.ai-chat-window.open { display: flex; }
+.ai-chat-header {
+  background: var(--ink);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  position: relative;
+}
+.ai-chat-header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--ember), var(--gold)); }
+.ai-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--ember), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 900; color: white;
+  flex-shrink: 0;
+}
+.ai-chat-info { flex: 1; }
+.ai-chat-name { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: white; }
+.ai-chat-status { font-size: 0.72rem; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 5px; }
+.ai-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.ai-close-btn { background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-size: 1.2rem; transition: color 0.2s; padding: 2px; }
+.ai-close-btn:hover { color: white; }
+.ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background: #f9f7f4;
+}
+.ai-msg { max-width: 88%; padding: 10px 14px; font-size: 0.83rem; line-height: 1.6; border-radius: 2px; }
+.ai-msg.bot { background: var(--white); color: var(--ink); align-self: flex-start; border-left: 3px solid var(--ember); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.ai-msg.user { background: var(--ember); color: white; align-self: flex-end; }
+.ai-msg.typing { background: var(--white); align-self: flex-start; border-left: 3px solid var(--smoke); }
+.typing-dots { display: flex; gap: 4px; padding: 2px 0; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--smoke); animation: typingBounce 1.2s ease infinite; }
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+.ai-chat-input-row {
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 0.5rem;
+  background: var(--white);
+}
+.ai-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid rgba(0,0,0,0.1);
+  background: var(--paper);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.83rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+}
+.ai-input:focus { border-color: var(--ember); }
+.ai-send {
+  padding: 10px 16px;
+  background: var(--ember);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex; align-items: center;
+}
+.ai-send:hover { background: #a83208; }
+.ai-quick-btns { padding: 0 1rem 0.8rem; display: flex; flex-wrap: wrap; gap: 6px; background: #f9f7f4; }
+.ai-quick { padding: 5px 12px; border: 1px solid rgba(200,65,10,0.3); background: white; color: var(--ember); font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border-radius: 2px; }
+.ai-quick:hover { background: var(--ember); color: white; }
+
+@media(max-width:768px) {
+  .topbar { padding: 6px 1rem; }
+  .topbar-left { gap: 1rem; }
+  nav { padding: 0.8rem 1.2rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .hero { padding: 6rem 1.5rem 3.5rem; }
+  .hero-title { font-size: clamp(2.8rem, 11vw, 4rem); line-height: 1.0; }
+  .typewriter-text { font-size: clamp(1.2rem, 5.5vw, 1.8rem); }
+  .hero-bottom { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+  .hero-desc { font-size: 0.88rem; max-width: 100%; }
+  .section { padding: 4rem 1.5rem; }
+  .contact-box { padding: 2rem; }
+  footer { flex-direction: column; text-align: center; }
+  .ai-chat-window { right: 0.5rem; width: calc(100vw - 1rem); bottom: 5rem; }
+  .callback-btn { right: 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cd"></div>
+<div class="cursor-circle" id="cc"></div>
+
+<!-- TOPBAR with social icons + contact -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="tel:8809918992">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+      +91 88099 18992
+    </a>
+    <a href="tel:7544064887">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+      +91 75440 64887
+    </a>
+    <a href="https://wa.me/918809918992" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+  <div class="topbar-right">
+    <a href="https://www.instagram.com/msatyaagency?igsh=MWtjZmFwdXhuYnVxaw==" target="_blank" rel="noopener" title="Instagram">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><defs><radialGradient id="ig1" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#ffd676"/><stop offset="50%" stop-color="#e2563a"/><stop offset="100%" stop-color="#5851db"/></radialGradient></defs><rect width="34" height="34" rx="17" fill="url(#ig1)"/><rect x="9" y="9" width="16" height="16" rx="4.5" stroke="white" stroke-width="1.8" fill="none"/><circle cx="17" cy="17" r="4" stroke="white" stroke-width="1.8" fill="none"/><circle cx="22" cy="12" r="1.1" fill="white"/></svg>
+    </a>
+    <a href="https://www.facebook.com/share/1G97VBgB4c/" target="_blank" rel="noopener" title="Facebook">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#1877F2"/><path d="M20.5 9h-2.2C16.6 9 15 10.6 15 12.3V14h-2v3h2v8h3v-8h2.2l.8-3H18v-1.5c0-.6.3-.9.9-.9h1.6V9z" fill="white"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/company/m-satya-agency/" target="_blank" rel="noopener" title="LinkedIn">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#0A66C2"/><rect x="10" y="13" width="3" height="11" fill="white"/><circle cx="11.5" cy="10.5" r="1.8" fill="white"/><path d="M16 13h2.8v1.5c.5-1 1.7-1.8 3-1.8 2.5 0 3.7 1.6 3.7 4.2V24h-3v-6.5c0-1.2-.5-2-1.7-2-1.1 0-1.8.8-1.8 2V24H16V13z" fill="white"/></svg>
+    </a>
+    <a href="https://x.com/MSatyaagency" target="_blank" rel="noopener" title="X">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#222"/><path d="M10 10h4.5l3.2 4.5L21.5 10H25l-5.2 6.5L25.5 24H21l-3.5-5-4 5H10l5.5-6.8L10 10z" fill="white"/></svg>
+    </a>
+    <a href="https://www.pinterest.com/msatyaagency/" target="_blank" rel="noopener" title="Pinterest">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#E60023"/><path d="M17 9c-4.4 0-8 3.6-8 8 0 3.4 2.1 6.3 5 7.6-.1-.6-.1-1.6.1-2.3l1.2-4.9s-.3-.6-.3-1.5c0-1.4.8-2.5 2-2.5.9 0 1.4.7 1.4 1.5 0 .9-.6 2.3-.9 3.5-.2 1 .5 1.8 1.5 1.8 1.8 0 3-1.9 3-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.3 0 .9.3 1.8.7 2.3.1.1.1.2.1.3l-.3 1.2c-.1.2-.2.3-.4.2-1.5-.7-2.4-2.8-2.4-4.5 0-3.7 2.7-7 7.7-7 4 0 7.2 2.9 7.2 6.7 0 4-2.5 7.2-6 7.2-1.2 0-2.3-.6-2.6-1.3l-.7 2.7c-.3 1-.9 2-1.4 2.7.5.2 1.1.3 1.7.3 4.4 0 8-3.6 8-8s-3.6-8-8-8z" fill="white"/></svg>
+    </a>
+    <a href="https://www.youtube.com/@MSatyaAgency" target="_blank" rel="noopener" title="YouTube">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#FF0000"/><path d="M25.5 13.5s-.2-1.4-.8-2c-.8-.8-1.7-.8-2.1-.9C20.4 10.4 17 10.4 17 10.4s-3.4 0-5.6.2c-.4.1-1.3.1-2.1.9-.6.6-.8 2-.8 2S8.2 15 8.2 16.5v1.4c0 1.5.3 3 .3 3s.2 1.4.8 2c.8.8 1.8.8 2.3.9 1.6.2 6.9.2 6.9.2s3.4 0 5.6-.2c.4-.1 1.3-.1 2.1-.9.6-.6.8-2 .8-2s.3-1.5.3-3v-1.4c0-1.5-.3-3-.3-3zm-10.5 6v-5.2l5.7 2.6-5.7 2.6z" fill="white"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">M<span>Satya</span>Agency</div>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#digital">Digital</a></li>
+    <li><a href="#contact" class="nav-cta">Contact Us</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#" onclick="closeMobile()">Home</a>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#digital" onclick="closeMobile()">Digital</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-accent"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span>Creative Digital Agency — Est. 2024</span>
+    </div>
+    <h1 class="hero-title">
+      Design<br>
+      That <span class="italic">Speaks.</span><br>
+      <span class="typewriter-line"><span class="typewriter-text">Branding that Stands Out.</span></span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">
+        Aaj ke digital era mein <strong>strong online presence</strong> bahut zaroori hai.
+        Hum aapke ideas ko powerful visual designs mein badal dete hain — 
+        creative, professional, aur <strong>unforgettable.</strong>
+      </p>
+      <div class="hero-btns">
+        <a href="/cdn-cgi/l/email-protection#e68b9587929f8787818388859fa6818b878f8ac885898b" class="btn-primary">Get Started</a>
+        <a href="#services" class="btn-ghost">View Services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <span class="stat-number"><span class="counter" data-target="1">0</span><span class="stat-plus">+</span></span>
+      <span class="stat-label">Years in Business</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-number"><span class="counter" data-target="250">0</span><span class="stat-plus">+</span></span>
+      <span class="stat-label">Happy Clients</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-number"><span class="counter" data-target="450">0</span><span class="stat-plus">+</span></span>
+      <span class="stat-label">Projects Done</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <span class="stat-number"><span class="counter" data-target="24">0</span><span class="stat-plus">hrs</span></span>
+      <span class="stat-label">Support</span>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Graphic Design</span><span>Social Media</span><span>Video Editing</span>
+    <span>Logo & Branding</span><span>Motion Graphics</span><span>Web Design</span>
+    <span>Political Graphics</span><span>Corporate Design</span><span>Promotional Banners</span>
+    <span>Digital Marketing</span><span>Content Creation</span><span>Festival Creatives</span>
+    <span>Graphic Design</span><span>Social Media</span><span>Video Editing</span>
+    <span>Logo & Branding</span><span>Motion Graphics</span><span>Web Design</span>
+    <span>Political Graphics</span><span>Corporate Design</span><span>Promotional Banners</span>
+    <span>Digital Marketing</span><span>Content Creation</span><span>Festival Creatives</span>
+  </div>
+</div>
+
+<!-- PITCH / ABOUT -->
+<section class="section pitch-section" id="about">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text">Why Choose Us</span></div>
+      <h2 class="big-title">We turn ideas into<br><em>powerful visuals</em></h2>
+    </div>
+    <div class="pitch-grid">
+      <div class="pitch-points">
+        <div class="pitch-point reveal reveal-delay-1">
+          <div class="pitch-icon">🎯</div>
+          <div class="pitch-content">
+            <h4>Ideas → Powerful Designs</h4>
+            <p>Aapke har idea ko hum ek stunning visual mein convert karte hain jo audience par impact chhode.</p>
+          </div>
+        </div>
+        <div class="pitch-point reveal reveal-delay-2">
+          <div class="pitch-icon">🎨</div>
+          <div class="pitch-content">
+            <h4>Every Platform Ready</h4>
+            <p>Instagram se website tak — har platform ke liye creative aur professional graphics.</p>
+          </div>
+        </div>
+        <div class="pitch-point reveal reveal-delay-3">
+          <div class="pitch-icon">✨</div>
+          <div class="pitch-content">
+            <h4>Clean, Modern Layouts</h4>
+            <p>Eye-catching designs jo modern aur clean hain — aur audience ka dhyan turant kheenchein.</p>
+          </div>
+        </div>
+        <div class="pitch-point reveal">
+          <div class="pitch-icon">📈</div>
+          <div class="pitch-content">
+            <h4>Content That Converts</h4>
+            <p>Sirf sundar nahi, effective — content jo engage kare aur real engagement drive kare.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pitch-visual reveal">
+        <div class="pv-main">
+          <div class="pv-ring"><div class="pv-ring-text">M</div></div>
+          <div class="pv-tagline">"Design is the<br>silent ambassador<br>of your brand."</div>
+          <div class="pv-sub">MSatyaAgency · Creative Studio</div>
+        </div>
+        <div class="pv-corner">Strong<br>Brand<br>Identity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GRAPHIC SERVICES -->
+<section class="section services-section" id="services">
+  <div class="section-inner">
+    <div class="services-header">
+      <div class="reveal">
+        <div class="label-row"><div class="label-line"></div><span class="label-text">Graphic Services</span></div>
+        <h2 class="big-title">Our <em>Speciality</em></h2>
+        <p class="services-intro">Har design ek story kehta hai. Humari expertise se aapki brand ki story powerfully bolegi.</p>
+      </div>
+    </div>
+    <div class="services-list">
+      <div class="service-row reveal">
+        <div class="sr-num">01</div>
+        <div class="sr-body">
+          <div class="sr-name">Social Media Post Design</div>
+          <div class="sr-desc">Instagram, Facebook, LinkedIn — har platform ke liye scroll-stopping content</div>
+        </div>
+        <div class="sr-icon">📱</div>
+      </div>
+      <div class="service-row reveal">
+        <div class="sr-num">02</div>
+        <div class="sr-body">
+          <div class="sr-name">Festival & Campaign Creatives</div>
+          <div class="sr-desc">Festivals, events, aur campaigns ke liye vibrant aur impactful design</div>
+        </div>
+        <div class="sr-icon">🎉</div>
+      </div>
+      <div class="service-row reveal">
+        <div class="sr-num">03</div>
+        <div class="sr-body">
+          <div class="sr-name">Political Graphics</div>
+          <div class="sr-desc">Powerful political branding aur campaign visuals jo message clearly deliver karein</div>
+        </div>
+        <div class="sr-icon">🏛</div>
+      </div>
+      <div class="service-row reveal">
+        <div class="sr-num">04</div>
+        <div class="sr-body">
+          <div class="sr-name">Corporate Designs</div>
+          <div class="sr-desc">Professional business materials — presentations, letterheads, reports, brochures</div>
+        </div>
+        <div class="sr-icon">🏢</div>
+      </div>
+      <div class="service-row reveal">
+        <div class="sr-num">05</div>
+        <div class="sr-body">
+          <div class="sr-name">Promotional Banners</div>
+          <div class="sr-desc">Offers, launches, aur announcements ke liye high-impact promotional creatives</div>
+        </div>
+        <div class="sr-icon">📢</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES SECTION -->
+<section class="section" id="packages" style="background:var(--cream);">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text">Our Packages</span></div>
+      <h2 class="big-title">Simple <em>Pricing</em></h2>
+      <p style="font-size:0.9rem;color:var(--smoke);margin-top:1rem;max-width:400px;">Har budget ke liye perfect package. Koi hidden charges nahi.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;">
+      <div class="reveal" style="background:var(--white);padding:2.5rem 2rem;border-top:3px solid var(--smoke);transition:transform 0.3s,box-shadow 0.3s;" onmouseenter="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 40px rgba(0,0,0,0.1)'" onmouseleave="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--smoke);margin-bottom:1rem;">Starter</div>
+        <div style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--ink);line-height:1;">₹2,999<span style="font-size:1rem;color:var(--smoke);font-family:'Inter',sans-serif;">/mo</span></div>
+        <div style="width:30px;height:2px;background:var(--smoke);margin:1rem 0;"></div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2rem;">
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ 10 Social Media Posts</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ Logo Design</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ 2 Revisions</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ WhatsApp Support</li>
+        </ul>
+        <a href="https://wa.me/918809918992?text=I'm interested in Starter Package" target="_blank" style="display:block;text-align:center;padding:12px;border:1px solid var(--ink);font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:all 0.2s;" onmouseenter="this.style.background='var(--ink)';this.style.color='white'" onmouseleave="this.style.background='transparent';this.style.color='var(--ink)'">Get Started</a>
+      </div>
+      <div class="reveal reveal-delay-1" style="background:var(--ink);padding:2.5rem 2rem;border-top:3px solid var(--ember);position:relative;transform:scale(1.03);transition:transform 0.3s,box-shadow 0.3s;box-shadow:0 16px 40px rgba(0,0,0,0.15);" onmouseenter="this.style.transform='scale(1.03) translateY(-6px)'" onmouseleave="this.style.transform='scale(1.03)'">
+        <div style="position:absolute;top:-1px;right:1.5rem;background:var(--ember);color:white;font-family:'Syne',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;">Most Popular</div>
+        <div style="font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ember);margin-bottom:1rem;">Professional</div>
+        <div style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--white);line-height:1;">₹5,999<span style="font-size:1rem;color:rgba(255,255,255,0.4);font-family:'Inter',sans-serif;">/mo</span></div>
+        <div style="width:30px;height:2px;background:var(--ember);margin:1rem 0;"></div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2rem;">
+          <li style="font-size:0.83rem;color:rgba(255,255,255,0.7);">✓ 25 Social Media Posts</li>
+          <li style="font-size:0.83rem;color:rgba(255,255,255,0.7);">✓ Logo + Brand Identity</li>
+          <li style="font-size:0.83rem;color:rgba(255,255,255,0.7);">✓ 2 Reels/Videos</li>
+          <li style="font-size:0.83rem;color:rgba(255,255,255,0.7);">✓ Unlimited Revisions</li>
+          <li style="font-size:0.83rem;color:rgba(255,255,255,0.7);">✓ Priority Support</li>
+        </ul>
+        <a href="https://wa.me/918809918992?text=I'm interested in Professional Package" target="_blank" style="display:block;text-align:center;padding:12px;background:var(--ember);font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:white;text-decoration:none;transition:background 0.2s;" onmouseenter="this.style.background='#a83208'" onmouseleave="this.style.background='var(--ember)'">Get Started</a>
+      </div>
+      <div class="reveal reveal-delay-2" style="background:var(--white);padding:2.5rem 2rem;border-top:3px solid var(--gold);transition:transform 0.3s,box-shadow 0.3s;" onmouseenter="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 40px rgba(0,0,0,0.1)'" onmouseleave="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">Enterprise</div>
+        <div style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--ink);line-height:1;">Custom<span style="font-size:1rem;color:var(--smoke);font-family:'Inter',sans-serif;"> price</span></div>
+        <div style="width:30px;height:2px;background:var(--gold);margin:1rem 0;"></div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2rem;">
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ Full Digital Marketing</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ Website Design & Dev</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ Video Editing & Reels</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ Dedicated Account Manager</li>
+          <li style="font-size:0.83rem;color:var(--smoke);">✓ 24/7 Priority Support</li>
+        </ul>
+        <a href="https://wa.me/918809918992?text=I need a custom Enterprise quote" target="_blank" style="display:block;text-align:center;padding:12px;border:1px solid var(--gold);font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:all 0.2s;" onmouseenter="this.style.background='var(--gold)';this.style.borderColor='var(--gold)'" onmouseleave="this.style.background='transparent';this.style.borderColor='var(--gold)'">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO SECTION -->
+<section class="section" id="portfolio" style="background:var(--white);">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text">Our Work</span></div>
+      <h2 class="big-title">Recent <em>Portfolio</em></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3rem;">
+      <div class="reveal" style="aspect-ratio:1;background:var(--ink);position:relative;overflow:hidden;cursor:pointer;" onmouseenter="this.querySelector('.port-overlay').style.opacity='1'" onmouseleave="this.querySelector('.port-overlay').style.opacity='0'">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:3rem;">🎨</div>
+        <div class="port-overlay" style="position:absolute;inset:0;background:rgba(200,65,10,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;">
+          <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:white;text-align:center;">Brand Identity</span>
+          <span style="font-size:0.75rem;color:rgba(255,255,255,0.7);font-family:'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:0.4rem;">Graphic Design</span>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1" style="aspect-ratio:1;background:var(--cream);position:relative;overflow:hidden;cursor:pointer;" onmouseenter="this.querySelector('.port-overlay').style.opacity='1'" onmouseleave="this.querySelector('.port-overlay').style.opacity='0'">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#0f3460,#533483);display:flex;align-items:center;justify-content:center;font-size:3rem;">📱</div>
+        <div class="port-overlay" style="position:absolute;inset:0;background:rgba(200,65,10,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;">
+          <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:white;text-align:center;">Social Media</span>
+          <span style="font-size:0.75rem;color:rgba(255,255,255,0.7);font-family:'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:0.4rem;">Digital Content</span>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2" style="aspect-ratio:1;background:var(--steel);position:relative;overflow:hidden;cursor:pointer;" onmouseenter="this.querySelector('.port-overlay').style.opacity='1'" onmouseleave="this.querySelector('.port-overlay').style.opacity='0'">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#2d1b69,#11998e);display:flex;align-items:center;justify-content:center;font-size:3rem;">🏛</div>
+        <div class="port-overlay" style="position:absolute;inset:0;background:rgba(200,65,10,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;">
+          <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:white;text-align:center;">Political Campaign</span>
+          <span style="font-size:0.75rem;color:rgba(255,255,255,0.7);font-family:'Syne',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:0.4rem;">Campaign Design</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="https://wa.me/918809918992?text=I'd like to see more portfolio work" target="_blank" class="btn-primary" style="color:white;">View Full Portfolio →</a>
+    </div>
+  </div>
+</section>
+
+<!-- DIGITAL SERVICES -->
+<section class="section digital-section" id="digital">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text" style="color:var(--gold)">Full Digital Solutions</span></div>
+      <h2 class="big-title">Grow Your Business<br>with <em>Digital Power</em></h2>
+    </div>
+    <div class="digital-grid">
+      <div class="dg-card reveal"><div class="dg-num">01</div><div class="dg-emoji">🎨</div><div class="dg-name">Graphic Design</div><div class="dg-desc">Every platform ke liye professional graphics</div></div>
+      <div class="dg-card reveal reveal-delay-1"><div class="dg-num">02</div><div class="dg-emoji">🎬</div><div class="dg-name">Video Editing</div><div class="dg-desc">Cinematic quality videos jo audience engage karein</div></div>
+      <div class="dg-card reveal reveal-delay-2"><div class="dg-num">03</div><div class="dg-emoji">💻</div><div class="dg-name">Website Design & Dev</div><div class="dg-desc">Modern, responsive websites with great UX</div></div>
+      <div class="dg-card reveal reveal-delay-3"><div class="dg-num">04</div><div class="dg-emoji">✨</div><div class="dg-name">Logo & Branding</div><div class="dg-desc">Complete brand identity — logo, colors, typography</div></div>
+      <div class="dg-card reveal"><div class="dg-num">05</div><div class="dg-emoji">🌀</div><div class="dg-name">Motion Graphics</div><div class="dg-desc">Animated videos jo complex ideas simplify karein</div></div>
+      <div class="dg-card reveal reveal-delay-1"><div class="dg-num">06</div><div class="dg-emoji">📊</div><div class="dg-name">Digital Marketing</div><div class="dg-desc">SEO, ads, aur data-driven growth strategies</div></div>
+      <div class="dg-card reveal reveal-delay-2"><div class="dg-num">07</div><div class="dg-emoji">✍️</div><div class="dg-name">Content Creation</div><div class="dg-desc">Engaging blogs, captions, scripts — sab kuch</div></div>
+      <div class="dg-card reveal reveal-delay-3"><div class="dg-num">08</div><div class="dg-emoji">📱</div><div class="dg-name">Social Media Mgmt</div><div class="dg-desc">Full social media strategy aur execution</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAGLINE STRIP -->
+<div class="tagline-strip">
+  <div class="tagline-strip-inner reveal">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h2>"Apne business ko <em>digital duniya</em> mein strong banaiye aur zyada <em>customers</em> tak pahunchiye."</h2>
+    <a href="/cdn-cgi/l/email-protection#79140a180d0018181e1c171a00391e14181015571a1614" class="btn-primary">Start Your Journey →</a>
+  </div>
+</div>
+
+<!-- CAREERS -->
+<section class="section" id="careers" style="background:var(--ink);">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text">Join Our Team</span></div>
+      <h2 class="big-title" style="color:var(--white);">Work With <em>Us</em></h2>
+      <p style="font-size:0.9rem;color:rgba(255,255,255,0.4);margin-top:1rem;max-width:420px;line-height:1.8;">Creative, passionate aur talented individuals ko hum hamari growing team mein welcome karte hain.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:3rem;">
+      <div class="reveal" style="background:#13131A;padding:2rem;border-left:3px solid var(--ember);transition:transform 0.2s;" onmouseenter="this.style.transform='translateX(4px)'" onmouseleave="this.style.transform='none'">
+        <div style="font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ember);margin-bottom:0.6rem;">Open Position</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--white);margin-bottom:0.4rem;">Graphic Designer</div>
+        <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-bottom:1.2rem;">Full-time / Part-time · Remote</div>
+        <a href="https://wa.me/918809918992?text=I want to apply for Graphic Designer position" target="_blank" style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ember);text-decoration:none;">Apply Now →</a>
+      </div>
+      <div class="reveal reveal-delay-1" style="background:#13131A;padding:2rem;border-left:3px solid var(--gold);transition:transform 0.2s;" onmouseenter="this.style.transform='translateX(4px)'" onmouseleave="this.style.transform='none'">
+        <div style="font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:0.6rem;">Open Position</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--white);margin-bottom:0.4rem;">Social Media Manager</div>
+        <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-bottom:1.2rem;">Full-time · Remote</div>
+        <a href="https://wa.me/918809918992?text=I want to apply for Social Media Manager position" target="_blank" style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);text-decoration:none;">Apply Now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact-section" id="contact">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="label-row"><div class="label-line"></div><span class="label-text">Contact Us</span></div>
+      <h2 class="big-title">Let's Create<br><em>Together</em></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <p>Aapka pehla project discussion <strong>bilkul free</strong> hai. Humse aaj hi baat karein aur apni brand ki digital journey shuru karein.</p>
+        <br>
+        <p>📍 India — Available Nationwide<br>⏰ Mon–Sat, 9 AM – 7 PM<br>🚀 Quick turnaround guaranteed</p>
+        <br>
+        <p>
+          📞 <a href="tel:8809918992" style="color:var(--ember);text-decoration:none;">+91 88099 18992</a><br>
+          📞 <a href="tel:7544064887" style="color:var(--ember);text-decoration:none;">+91 75440 64887</a><br>
+          💬 <a href="https://wa.me/918809918992" target="_blank" style="color:var(--ember);text-decoration:none;">WhatsApp Us</a>
+        </p>
+      </div>
+      <div class="contact-box reveal">
+        <div class="contact-box-label">📩 Reach Us Directly</div>
+        <a href="/cdn-cgi/l/email-protection#c6abb5a7b2bfa7a7a1a3a8a5bf86a1aba7afaae8a5a9ab" class="email-display"><span class="__cf_email__" data-cfemail="117c62706568707076747f726851767c70787d3f727e7c">[email&#160;protected]</span></a>
+        <p class="contact-note">Professional digital services ke liye abhi contact karein. Creative aur modern solutions har budget ke liye available hain.</p>
+        <a href="/cdn-cgi/l/email-protection#8de0feecf9f4ececeae8e3eef4cdeae0ece4e1a3eee2e0" class="btn-primary">Send Email →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HASHTAGS -->
+<section class="tags-section">
+  <div class="label-row" style="justify-content:center"><div class="label-line"></div><span class="label-text">Find Us</span><div class="label-line"></div></div>
+  <div class="tags-wrap">
+    <span class="htag">#MSatyaAgency</span><span class="htag">#GraphicsDesign</span><span class="htag">#CreativeAgency</span>
+    <span class="htag">#DigitalBranding</span><span class="htag">#SocialMediaDesign</span><span class="htag">#PoliticalBranding</span>
+    <span class="htag">#CorporateDesign</span><span class="htag">#BrandIdentity</span><span class="htag">#VisualMarketing</span>
+    <span class="htag">#DigitalMarketing</span><span class="htag">#WebDevelopment</span><span class="htag">#LogoDesign</span>
+    <span class="htag">#VideoEditing</span><span class="htag">#ContentCreation</span><span class="htag">#MotionGraphics</span><span class="htag">#BusinessGrowth</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">M<span>Satya</span>Agency</div>
+  <div class="footer-socials">
+    <a href="https://www.instagram.com/msatyaagency?igsh=MWtjZmFwdXhuYnVxaw==" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><defs><radialGradient id="ig2" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#ffd676"/><stop offset="50%" stop-color="#e2563a"/><stop offset="100%" stop-color="#5851db"/></radialGradient></defs><rect width="34" height="34" rx="17" fill="url(#ig2)"/><rect x="9" y="9" width="16" height="16" rx="4.5" stroke="white" stroke-width="1.8" fill="none"/><circle cx="17" cy="17" r="4" stroke="white" stroke-width="1.8" fill="none"/><circle cx="22" cy="12" r="1.1" fill="white"/></svg>
+    </a>
+    <a href="https://www.facebook.com/share/1G97VBgB4c/" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#1877F2"/><path d="M20.5 9h-2.2C16.6 9 15 10.6 15 12.3V14h-2v3h2v8h3v-8h2.2l.8-3H18v-1.5c0-.6.3-.9.9-.9h1.6V9z" fill="white"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/company/m-satya-agency/" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#0A66C2"/><rect x="10" y="13" width="3" height="11" fill="white"/><circle cx="11.5" cy="10.5" r="1.8" fill="white"/><path d="M16 13h2.8v1.5c.5-1 1.7-1.8 3-1.8 2.5 0 3.7 1.6 3.7 4.2V24h-3v-6.5c0-1.2-.5-2-1.7-2-1.1 0-1.8.8-1.8 2V24H16V13z" fill="white"/></svg>
+    </a>
+    <a href="https://x.com/MSatyaagency" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#222"/><path d="M10 10h4.5l3.2 4.5L21.5 10H25l-5.2 6.5L25.5 24H21l-3.5-5-4 5H10l5.5-6.8L10 10z" fill="white"/></svg>
+    </a>
+    <a href="https://www.pinterest.com/msatyaagency/" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#E60023"/><path d="M17 9c-4.4 0-8 3.6-8 8 0 3.4 2.1 6.3 5 7.6-.1-.6-.1-1.6.1-2.3l1.2-4.9s-.3-.6-.3-1.5c0-1.4.8-2.5 2-2.5.9 0 1.4.7 1.4 1.5 0 .9-.6 2.3-.9 3.5-.2 1 .5 1.8 1.5 1.8 1.8 0 3-1.9 3-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.3 0 .9.3 1.8.7 2.3.1.1.1.2.1.3l-.3 1.2c-.1.2-.2.3-.4.2-1.5-.7-2.4-2.8-2.4-4.5 0-3.7 2.7-7 7.7-7 4 0 7.2 2.9 7.2 6.7 0 4-2.5 7.2-6 7.2-1.2 0-2.3-.6-2.6-1.3l-.7 2.7c-.3 1-.9 2-1.4 2.7.5.2 1.1.3 1.7.3 4.4 0 8-3.6 8-8s-3.6-8-8-8z" fill="white"/></svg>
+    </a>
+    <a href="https://www.youtube.com/@MSatyaAgency" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="17" fill="#FF0000"/><path d="M25.5 13.5s-.2-1.4-.8-2c-.8-.8-1.7-.8-2.1-.9C20.4 10.4 17 10.4 17 10.4s-3.4 0-5.6.2c-.4.1-1.3.1-2.1.9-.6.6-.8 2-.8 2S8.2 15 8.2 16.5v1.4c0 1.5.3 3 .3 3s.2 1.4.8 2c.8.8 1.8.8 2.3.9 1.6.2 6.9.2 6.9.2s3.4 0 5.6-.2c.4-.1 1.3-.1 2.1-.9.6-.6.8-2 .8-2s.3-1.5.3-3v-1.4c0-1.5-.3-3-.3-3zm-10.5 6v-5.2l5.7 2.6-5.7 2.6z" fill="white"/></svg>
+    </a>
+  </div>
+  <p>© 2025 MSatyaAgency · All Rights Reserved</p>
+  <p><a href="/cdn-cgi/l/email-protection#19746a786d6078787e7c777a60597e74787075377a7674"><span class="__cf_email__" data-cfemail="4a27392b3e332b2b2d2f2429330a2d272b232664292527">[email&#160;protected]</span></a></p>
+</footer>
+
+<!-- REQUEST CALLBACK BUTTON -->
+<button class="callback-btn" onclick="document.getElementById('callbackModal').classList.add('open')">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+  Request a Call Back
+</button>
+
+<!-- CALLBACK MODAL -->
+<div class="callback-modal" id="callbackModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="callback-box">
+    <button class="cb-close" onclick="document.getElementById('callbackModal').classList.remove('open')">✕</button>
+    <h3>Request a Call Back</h3>
+    <p>Apna number chhod dein — hum 24 ghante ke andar call karenge. Bilkul free consultation.</p>
+    <input class="cb-input" type="text" placeholder="Aapka Naam *" id="cbName">
+    <input class="cb-input" type="tel" placeholder="Mobile Number * (WhatsApp preferred)" id="cbPhone">
+    <input class="cb-input" type="text" placeholder="Aapki Service Requirement (optional)" id="cbService">
+    <select class="cb-input cb-select" id="cbTime">
+      <option value="">Preferred Time to Call</option>
+      <option>Morning (9 AM – 12 PM)</option>
+      <option>Afternoon (12 PM – 4 PM)</option>
+      <option>Evening (4 PM – 7 PM)</option>
+    </select>
+    <button class="cb-submit" onclick="submitCallback()">Request Call Back →</button>
+  </div>
+</div>
+
+<!-- AI CHAT FAB -->
+<button class="ai-chat-fab" id="aiFab" onclick="toggleChat()" aria-label="Chat with us">
+  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+</button>
+
+<!-- AI CHAT WINDOW -->
+<div class="ai-chat-window" id="aiChatWindow">
+  <div class="ai-chat-header">
+    <div class="ai-avatar">M</div>
+    <div class="ai-chat-info">
+      <div class="ai-chat-name">MSatya Assistant</div>
+      <div class="ai-chat-status"><span class="ai-status-dot"></span> Online — typically replies instantly</div>
+    </div>
+    <button class="ai-close-btn" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg bot">Namaste! 🙏 Main MSatyaAgency ka AI Assistant hoon. Aapki kaise madad kar sakta hoon?</div>
+  </div>
+  <div class="ai-quick-btns" id="quickBtns">
+    <button class="ai-quick" onclick="sendQuick('Services kya hain?')">Our Services</button>
+    <button class="ai-quick" onclick="sendQuick('Pricing kitni hai?')">Pricing</button>
+    <button class="ai-quick" onclick="sendQuick('Contact kaise karein?')">Contact</button>
+    <button class="ai-quick" onclick="sendQuick('Portfolio dekhna hai')">Portfolio</button>
+  </div>
+  <div class="ai-chat-input-row">
+    <textarea class="ai-input" id="aiInput" placeholder="Type your message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+    <button class="ai-send" onclick="sendMessage()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ─── CURSOR ───
+const cd = document.getElementById('cd'), cc = document.getElementById('cc');
+document.addEventListener('mousemove', e => {
+  if(cd) { cd.style.left = e.clientX+'px'; cd.style.top = e.clientY+'px'; }
+  if(cc) { cc.style.left = e.clientX+'px'; cc.style.top = e.clientY+'px'; }
+});
+
+// ─── REVEAL ON SCROLL ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// ─── COUNTER ANIMATION ───
+const counters = document.querySelectorAll('.counter');
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      const duration = 1800;
+      const step = target / (duration / 16);
+      let current = 0;
+      const timer = setInterval(() => {
+        current += step;
+        if(current >= target) { el.textContent = target; clearInterval(timer); }
+        else { el.textContent = Math.floor(current); }
+      }, 16);
+      counterObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObs.observe(c));
+
+// ─── MOBILE MENU ───
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+document.getElementById('mobileClose').addEventListener('click', closeMobile);
+function closeMobile() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+}
+
+// ─── CALLBACK ───
+function submitCallback() {
+  const name = document.getElementById('cbName').value.trim();
+  const phone = document.getElementById('cbPhone').value.trim();
+  const service = document.getElementById('cbService').value.trim();
+  const time = document.getElementById('cbTime').value;
+  if(!name || !phone) { alert('Please fill in your name and phone number.'); return; }
+  const msg = `Hello MSatyaAgency! 🙏\n\nCall Back Request:\nName: ${name}\nPhone: ${phone}\nService: ${service || 'Not specified'}\nPreferred Time: ${time || 'Any time'}\n\nPlease contact me!`;
+  window.open('https://wa.me/918809918992?text=' + encodeURIComponent(msg), '_blank');
+  document.getElementById('callbackModal').classList.remove('open');
+}
+
+// ─── AI CHAT ───
+let chatOpen = false;
+const botResponses = {
+  'services': 'Hum yeh services offer karte hain: 🎨 Graphic Design, 📱 Social Media Posts, 🎬 Video Editing, 💻 Website Design, ✨ Logo & Branding, 🌀 Motion Graphics, 📊 Digital Marketing, 🏛 Political Graphics, 🎉 Festival Creatives. Kisi specific service ke baare mein jaanna hai?',
+  'pricing': 'Hamare packages: \n• Starter — ₹2,999/month (10 posts, logo, WhatsApp support)\n• Professional — ₹5,999/month (25 posts, branding, videos, unlimited revisions)\n• Enterprise — Custom pricing (full digital marketing)\n\nDetailed quote ke liye WhatsApp karein: +91 88099 18992',
+  'contact': '📞 Call/WhatsApp: +91 88099 18992 or +91 75440 64887\n📧 Email: msatyaagency@gmail.com\n⏰ Available: Mon-Sat, 9 AM – 7 PM\n\nYa seedha WhatsApp par message karein — hum quickly respond karte hain!',
+  'portfolio': 'Humara portfolio dekhne ke liye WhatsApp karein: +91 88099 18992\n\nHumne 450+ projects complete kiye hain jisme social media, political branding, corporate design, aur website development shaamil hain.',
+  'default': 'Main MSatyaAgency ka assistant hoon. Aap ye topics ke baare mein pooch sakte hain:\n• Services & Pricing\n• Portfolio\n• Contact details\n• Call Back request\n\nYa direct WhatsApp karein: +91 88099 18992 🙏'
+};
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const win = document.getElementById('aiChatWindow');
+  if(chatOpen) win.classList.add('open'); else win.classList.remove('open');
+}
+
+function sendQuick(text) {
+  document.getElementById('quickBtns').style.display = 'none';
+  addMessage(text, 'user');
+  setTimeout(() => showTyping().then(() => addBotReply(text)), 300);
+}
+
+function sendMessage() {
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  document.getElementById('quickBtns').style.display = 'none';
+  addMessage(text, 'user');
+  setTimeout(() => showTyping().then(() => addBotReply(text)), 300);
+}
+
+function addMessage(text, type) {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  return new Promise(resolve => {
+    const msgs = document.getElementById('aiMessages');
+    const div = document.createElement('div');
+    div.className = 'ai-msg typing';
+    div.id = 'typingIndicator';
+    div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => {
+      const el = document.getElementById('typingIndicator');
+      if(el) el.remove();
+      resolve();
+    }, 1200);
+  });
+}
+
+function addBotReply(userText) {
+  const t = userText.toLowerCase();
+  let reply = botResponses['default'];
+  if(t.includes('service') || t.includes('kya') || t.includes('kaam')) reply = botResponses['services'];
+  else if(t.includes('price') || t.includes('pricing') || t.includes('cost') || t.includes('kitni') || t.includes('package')) reply = botResponses['pricing'];
+  else if(t.includes('contact') || t.includes('phone') || t.includes('number') || t.includes('reach') || t.includes('call')) reply = botResponses['contact'];
+  else if(t.includes('portfolio') || t.includes('work') || t.includes('sample') || t.includes('dekh')) reply = botResponses['portfolio'];
+  addMessage(reply, 'bot');
+  const msgs = document.getElementById('aiMessages');
+  msgs.scrollTop = msgs.scrollHeight;
+  if(msgs.querySelectorAll('.ai-msg.bot').length >= 2) {
+    setTimeout(() => {
+      const nudge = document.createElement('div');
+      nudge.className = 'ai-msg bot';
+      nudge.innerHTML = '💬 <a href="https://wa.me/918809918992" target="_blank" style="color:var(--ember);font-weight:700;">WhatsApp par seedha baat karein</a> for faster help!';
+      msgs.appendChild(nudge);
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 2000);
+  }
+}
+</script>
+</body>
+</html>
